@@ -1,0 +1,15 @@
+{
+  "name": "Oracle",
+  "description": "Magic 8-ball, coin flip or dice - auto-rolls on arrival, tap to roll again. No API.",
+  "entry": "index.html",
+  "dwellSec": 25,
+  "aspect": "16:9",
+  "category": "Ambient",
+  "author": "GodricTM",
+  "screenshots": ["screenshot.png"],
+  "config": [
+    { "key": "mode", "type": "select", "label": "Oracle", "options": ["8ball", "coin", "dice"], "default": "8ball" }
+  ],
+  "urlParams": { "mode": "{mode}" },
+  "permissions": []
+}

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Oracle</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Helvetica Neue", Arial, system-ui, sans-serif; color: #eef0f6;
+    height: 100vh; overflow: hidden; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(125% 125% at 50% 22%, #1a1530 0%, #110d22 55%, #07060f 100%);
+  }
+  body.coin { background: radial-gradient(125% 125% at 50% 22%, #20242e 0%, #14171f 55%, #090b10 100%); }
+  body.dice { background: radial-gradient(125% 125% at 50% 22%, #0f2a22 0%, #0a1c17 55%, #05100c 100%); }
+  #eyebrow { font-size: 2vh; letter-spacing: .44em; text-transform: uppercase; color: #8a86b8;
+             margin-bottom: 6vh; }
+  body.coin #eyebrow { color: #c9a86a; }
+  body.dice #eyebrow { color: #6fcaa0; }
+  #stage { position: relative; display: grid; place-items: center; }
+  #foot { margin-top: 7vh; font-size: 1.9vh; letter-spacing: .26em; text-transform: uppercase; color: #6c6a86; }
+
+  /* ---- magic 8 ball ---- */
+  .ball { position: relative; width: 56vh; height: 56vh; border-radius: 50%;
+    background:
+      radial-gradient(circle at 36% 30%, #4a4566 0%, #1c1730 38%, #0a0814 78%);
+    box-shadow: inset -3vh -4vh 9vh rgba(0,0,0,.7), 0 4vh 9vh rgba(0,0,0,.55),
+                0 0 0 .4vh rgba(255,255,255,.04); }
+  .ball::after { content: ""; position: absolute; top: 9%; left: 22%; width: 34%; height: 24%;
+    border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.5), rgba(255,255,255,0) 70%);
+    filter: blur(2px); }
+  .ball.shake { animation: shake .55s ease; }
+  @keyframes shake { 0%,100%{transform:translate(0,0) rotate(0)} 20%{transform:translate(-1.6vh,1vh) rotate(-4deg)}
+    45%{transform:translate(1.8vh,-1.2vh) rotate(5deg)} 70%{transform:translate(-1vh,-.6vh) rotate(-3deg)} }
+  .window { position: absolute; inset: 0; display: grid; place-items: center; }
+  .tri { width: 30vh; height: 30vh; clip-path: polygon(50% 6%, 6% 94%, 94% 94%);
+    background: radial-gradient(circle at 50% 78%, #1b3aa0 0%, #0a1d63 60%, #061046 100%);
+    display: grid; place-items: end center; box-shadow: inset 0 0 4vh rgba(0,0,0,.6); }
+  .ans { width: 16vh; text-align: center; font-weight: 600; font-size: 1.75vh; line-height: 1.2;
+    color: var(--ac, #9fd0ff); text-transform: uppercase; letter-spacing: .01em; margin-bottom: 4.8vh;
+    transition: opacity .35s ease; text-shadow: 0 0 1.4vh var(--ac, #9fd0ff); }
+  .ans.out { opacity: 0; }
+
+  /* ---- coin ---- */
+  .coinwrap { perspective: 1200px; }
+  .coin3d { position: relative; width: 42vh; height: 42vh; transform-style: preserve-3d;
+            transition: transform 1.6s cubic-bezier(.2,.7,.2,1); }
+  .face { position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden;
+    display: grid; place-items: center; font-weight: 800; letter-spacing: .02em;
+    background: radial-gradient(circle at 36% 30%, #f2d68a, #c79a3e 60%, #8c6a23 100%);
+    box-shadow: inset 0 0 3vh rgba(120,80,10,.6), inset 0 0 0 1.6vh #b88f38, 0 3vh 7vh rgba(0,0,0,.5);
+    color: #5a4416; }
+  .face .big { font-size: 9vh; line-height: 1; }
+  .face .lbl { position: absolute; bottom: 6vh; font-size: 2.2vh; letter-spacing: .34em;
+               text-transform: uppercase; opacity: .8; }
+  .face.tails { transform: rotateY(180deg); }
+
+  /* ---- dice ---- */
+  .dice { display: flex; gap: 4vh; }
+  .die { width: 24vh; height: 24vh; border-radius: 3.6vh; background: linear-gradient(150deg, #fbfbf7, #dfe2dc);
+    box-shadow: inset 0 0 0 .5vh rgba(0,0,0,.05), inset 0 -2vh 4vh rgba(0,0,0,.12), 0 3vh 7vh rgba(0,0,0,.5);
+    display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(3,1fr);
+    padding: 3vh; gap: .6vh; }
+  .die.roll { animation: tumble .6s ease; }
+  @keyframes tumble { 0%{transform:rotate(0) scale(1)} 40%{transform:rotate(160deg) scale(.86)}
+    75%{transform:rotate(330deg) scale(1.04)} 100%{transform:rotate(360deg) scale(1)} }
+  .pip { width: 100%; height: 100%; border-radius: 50%; background: #1c2330; align-self: center;
+    justify-self: center; box-shadow: inset 0 .4vh .6vh rgba(0,0,0,.4); visibility: hidden;
+    max-width: 4.6vh; max-height: 4.6vh; }
+  .pip.on { visibility: visible; }
+  #sum { margin-top: 4vh; font-size: 3vh; color: #6fcaa0; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+  @media (orientation: portrait) {
+    .ball { width: 70vw; height: 70vw; } .coin3d { width: 60vw; height: 60vw; }
+    .die { width: 32vw; height: 32vw; }
+  }
+</style>
+</head>
+<body>
+  <div id="eyebrow">—</div>
+  <div id="stage"></div>
+  <div id="foot">tap to roll</div>
+<script>
+  const qs = new URLSearchParams(location.search);
+  const mode = (qs.get("mode") || "8ball").toLowerCase();
+  const stage = document.getElementById("stage");
+  const foot = document.getElementById("foot");
+  const eyebrow = document.getElementById("eyebrow");
+  const rnd = n => Math.floor(Math.random() * n);
+  let busy = false;
+
+  // ===== Magic 8-Ball =====
+  function eightball() {
+    document.body.classList.add("eight");
+    eyebrow.textContent = "Ask, then tap · the oracle answers";
+    stage.innerHTML = `<div class="ball" id="ball"><div class="window"><div class="tri"><div class="ans" id="ans"></div></div></div></div>`;
+    const ANS = [
+      ["It is certain", 1], ["It is decidedly so", 1], ["Without a doubt", 1], ["Yes — definitely", 1],
+      ["You may rely on it", 1], ["As I see it, yes", 1], ["Most likely", 1], ["Outlook good", 1],
+      ["Yes", 1], ["Signs point to yes", 1],
+      ["Reply hazy — try again", 0], ["Ask again later", 0], ["Better not tell you now", 0],
+      ["Cannot predict now", 0], ["Concentrate and ask again", 0],
+      ["Don't count on it", -1], ["My reply is no", -1], ["My sources say no", -1],
+      ["Outlook not so good", -1], ["Very doubtful", -1],
+    ];
+    const tint = { "1": "#7df0b0", "0": "#ffce6b", "-1": "#ff8197" };
+    const ans = document.getElementById("ans"), ball = document.getElementById("ball");
+    return function roll() {
+      ball.classList.remove("shake"); void ball.offsetWidth; ball.classList.add("shake");
+      ans.classList.add("out");
+      setTimeout(() => {
+        const [text, cat] = ANS[rnd(ANS.length)];
+        ans.style.setProperty("--ac", tint[cat]);
+        ans.textContent = text; ans.classList.remove("out");
+      }, 480);
+    };
+  }
+
+  // ===== Coin =====
+  function coin() {
+    document.body.classList.add("coin");
+    eyebrow.textContent = "Heads or tails · tap to flip";
+    stage.innerHTML = `<div class="coinwrap"><div class="coin3d" id="coin">
+      <div class="face heads"><span class="big">♛</span><span class="lbl">Heads</span></div>
+      <div class="face tails"><span class="big">⚜</span><span class="lbl">Tails</span></div></div></div>`;
+    const c = document.getElementById("coin");
+    let turns = 0;
+    return function roll() {
+      const heads = Math.random() < 0.5;
+      turns += 5 + rnd(3);
+      c.style.transform = `rotateY(${turns * 360 + (heads ? 0 : 180)}deg)`;
+      foot.textContent = "flipping…";
+      setTimeout(() => { foot.textContent = heads ? "Heads" : "Tails"; }, 1600);
+    };
+  }
+
+  // ===== Dice =====
+  function dice() {
+    document.body.classList.add("dice");
+    eyebrow.textContent = "Roll the bones · tap for two dice";
+    stage.innerHTML = `<div><div class="dice"><div class="die" id="d1"></div><div class="die" id="d2"></div></div>
+      <div id="sum"></div></div>`;
+    // pip positions per face (grid cells 1..9)
+    const FACES = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+    function paint(die, n) {
+      const cells = FACES[n];
+      die.innerHTML = Array.from({ length: 9 }, (_, i) =>
+        `<div class="pip ${cells.includes(i + 1) ? "on" : ""}"></div>`).join("");
+    }
+    const d1 = document.getElementById("d1"), d2 = document.getElementById("d2"), sum = document.getElementById("sum");
+    paint(d1, 1); paint(d2, 1);
+    return function roll() {
+      [d1, d2].forEach(d => { d.classList.remove("roll"); void d.offsetWidth; d.classList.add("roll"); });
+      let n = 0; const iv = setInterval(() => { paint(d1, 1 + rnd(6)); paint(d2, 1 + rnd(6)); }, 70);
+      sum.textContent = "";
+      setTimeout(() => {
+        clearInterval(iv);
+        const a = 1 + rnd(6), b = 1 + rnd(6);
+        paint(d1, a); paint(d2, b);
+        sum.textContent = `${a} + ${b} = ${a + b}` + (a === b ? "  · doubles!" : "");
+      }, 620);
+    };
+  }
+
+  const rollers = { coin, dice, "8ball": eightball, eightball };
+  const roll = (rollers[mode] || eightball)();
+
+  function go() {
+    if (busy) return; busy = true;
+    foot.textContent = "tap to roll";
+    roll();
+    setTimeout(() => { busy = false; }, 700);
+  }
+  addEventListener("click", go);
+  addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") go(); });
+  setTimeout(go, 350);   // auto-roll once on dwell
+</script>
+</body>
+</html>
